@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Jom Mewarna</title>
+<meta name="claude:search" content="Aplikasi mewarna untuk kanak-kanak yang berfungsi offline di iPad. Pilih gambar line-art comel seperti arnab, kucing, anak anjing dan kapal terbang, kemudian tap untuk isi warna atau lukis dengan jari. Ada palet warna pastel, pemadam, undo, simpan ke galeri dan import gambar sendiri. Coloring book app, paint by tap.">
+<meta name="theme-color" content="#ffd6e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mewarna">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/*
+VOICE: gentle, playful, zero reading needed; a 6-year-old drives it alone.
+IDEA: a pink sketchbook on a craft table; crayon-box palette beside it.
+PICTURE: the coloring page itself, as large as the screen allows.
+COLOUR and TYPE: strawberry-milk pink ground, white paper, berry accent; system rounded font.
+LAYOUT: landscape = tools | page | palette; portrait = page over tool and palette rows.
+*/
+:root{color-scheme:light;--bg:#ffd6e6;--bg2:#ffeaf2;--ink:#5a2340;--berry:#e8457c;--paper:#fff;--line:#f3a9c6;
+--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif;overflow:hidden;
+background-image:radial-gradient(circle at 20px 20px,#ffc4dc 3px,transparent 4px);background-size:48px 48px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
+.screen{position:fixed;inset:0;padding:calc(var(--st) + 12px) calc(var(--sr) + 16px) calc(var(--sb) + 12px) calc(var(--sl) + 16px);display:none}
+.screen.on{display:flex}
+/* home */
+#home{flex-direction:column;gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hero{display:flex;align-items:center;gap:16px;max-width:1240px;width:100%;margin:0 auto}
+.hero svg{width:84px;height:84px;flex:none}
+.hero h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;color:var(--berry)}
+.hero p{margin:2px 0 0;font-size:17px}
+.tabs{display:flex;gap:10px;max-width:1240px;width:100%;margin:0 auto;flex-wrap:wrap}
+.tab{min-height:56px;padding:0 24px;border-radius:28px;background:var(--bg2);font-size:20px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.tab.on{background:var(--berry);color:#fff;box-shadow:0 3px 0 #b02a5c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;max-width:1240px;width:100%;margin:0 auto;padding-bottom:24px}
+.card{position:relative;background:var(--paper);border-radius:24px;padding:10px;box-shadow:0 5px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:17px;transition:transform .12s}
+.card:active{transform:scale(.96)}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:16px;background:#fff;pointer-events:none}
+.card.add{background:var(--bg2);border:4px dashed var(--line);box-shadow:none;justify-content:center;min-height:200px}
+.card.add svg{width:64px;height:64px}
+.del{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:22px;background:#fff;box-shadow:0 2px 6px #0002;display:grid;place-items:center}
+.del svg{width:22px;height:22px}
+.empty{grid-column:1/-1;text-align:center;padding:40px 10px;font-size:20px}
+/* paint */
+#paint{display:none;gap:12px;flex-direction:column}
+#paint.on{display:grid;grid-template:"top top top" auto "tools stage pal" minmax(0,1fr)/96px minmax(0,1fr) 150px}
+.top{grid-area:top;display:flex;align-items:center;gap:10px}
+.top h2{flex:1;margin:0;font-size:24px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{min-width:60px;height:60px;border-radius:30px;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-weight:700;box-shadow:0 4px 0 var(--line)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.big svg{width:30px;height:30px;flex:none}
+.big.pri{background:var(--berry);color:#fff;box-shadow:0 4px 0 #b02a5c}
+.stage{grid-area:stage;display:grid;place-items:center;min-height:0}
+.page{position:relative;aspect-ratio:1;width:min(100%,calc(100dvh - 120px - var(--st) - var(--sb)));max-height:100%;background:#fff;border-radius:22px;box-shadow:0 8px 0 var(--line),0 12px 30px #e8457c22;overflow:hidden;touch-action:none}
+.page canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#lines{pointer-events:none}
+.tools{grid-area:tools;display:flex;flex-direction:column;gap:10px;align-items:center;overflow-y:auto}
+.tool{width:84px;min-height:78px;border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 4px 0 var(--line);gap:2px}
+.tool svg{width:38px;height:38px}
+.tool.on{background:var(--berry);color:#fff;box-shadow:0 4px 0 #b02a5c}
+.sizes{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:22px;padding:8px;box-shadow:0 4px 0 var(--line)}
+.sz{width:64px;height:48px;border-radius:16px;display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.on{background:var(--bg)}
+.pal{grid-area:pal;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;overflow-y:auto;background:#fff;border-radius:24px;padding:10px;box-shadow:0 4px 0 var(--line)}
+.sw{aspect-ratio:1;border-radius:50%;border:3px solid #0001;min-height:40px;position:relative}
+.sw.on{border:5px solid var(--ink);transform:scale(1.08)}
+.sw.custom{background:conic-gradient(#ff6b8b,#ffd36b,#8be38b,#6bc8ff,#b48bff,#ff6b8b)}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+.cur{grid-column:1/-1;height:44px;border-radius:16px;border:3px solid #0001;margin-bottom:4px}
+@media (orientation:portrait),(max-width:760px){
+ #paint.on{grid-template:"top" auto "stage" minmax(0,1fr) "tools" auto "pal" auto/minmax(0,1fr)}
+ .page{width:min(100%,calc(100dvh - 330px - var(--st) - var(--sb)))}
+ .tools{flex-direction:row;justify-content:center;overflow:visible;flex-wrap:wrap}
+ .tool{width:76px;min-height:68px}
+ .sizes{flex-direction:row}
+ .sz{width:48px}
+ .pal{grid-template-columns:repeat(11,minmax(0,1fr));overflow:visible;padding:8px}
+ .cur{display:none}
+ .sw{min-height:0}
+ .top .lbl{display:none}
+}
+/* overlays */
+.ov{position:fixed;inset:0;background:#5a234088;display:none;place-items:center;padding:20px;z-index:10}
+.ov.on{display:grid}
+.box{background:#fff;border-radius:28px;padding:24px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 0 var(--line)}
+.box h3{margin:0 0 16px;font-size:26px}
+.box .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.box img{width:100%;border-radius:18px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;pointer-events:auto}
+.box small{display:block;margin-top:8px;font-size:15px}
+.toast{position:fixed;left:50%;top:calc(var(--st) + 90px);transform:translateX(-50%) scale(.6);opacity:0;background:var(--berry);color:#fff;font-size:28px;font-weight:800;padding:14px 30px;border-radius:40px;z-index:20;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <div class="hero">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#5a2340" stroke-width="3.5" stroke-linejoin="round"><ellipse cx="36" cy="26" rx="9" ry="22" fill="#fff" transform="rotate(-12 36 26)"/><ellipse cx="64" cy="26" rx="9" ry="22" fill="#fff" transform="rotate(12 64 26)"/><path d="M33 12 l-10-7 1 14z M33 12 l10-7-1 14z" fill="#e8457c"/><circle cx="33" cy="12" r="4" fill="#e8457c"/><ellipse cx="50" cy="60" rx="34" ry="28" fill="#fff"/></g><ellipse cx="39" cy="58" rx="3" ry="4" fill="#5a2340"/><ellipse cx="61" cy="58" rx="3" ry="4" fill="#5a2340"/><ellipse cx="31" cy="68" rx="6" ry="3.5" fill="#ff9fc2"/><ellipse cx="69" cy="68" rx="6" ry="3.5" fill="#ff9fc2"/><path d="M45 67 q2.5 3 5 0 q2.5 3 5 0" fill="none" stroke="#5a2340" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <div><h1>Jom Mewarna!</h1><p>Pilih gambar, lepas tu warnakan ikut suka hati.</p></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-tab="pages">Gambar</button>
+    <button class="tab" data-tab="gallery">Lukisan aku</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <input type="file" id="file" accept="image/*" hidden>
+</section>
+
+<section id="paint" class="screen">
+  <div class="top">
+    <button class="big" id="back" aria-label="Balik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Balik</span></button>
+    <h2 id="ptitle">Gambar</h2>
+    <button class="big" id="clear" aria-label="Padam semua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="lbl">Mula semula</span></button>
+    <button class="big pri" id="save" aria-label="Simpan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span class="lbl">Simpan</span></button>
+  </div>
+  <div class="tools">
+    <button class="tool on" data-tool="fill"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 18l12-12 12 12-12 12z"/><path d="M8 18h24"/><path d="M34 26c0 0-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z" fill="currentColor"/></svg>Isi</button>
+    <button class="tool" data-tool="brush"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M30 5l5 5-15 15-5-5z"/><path d="M15 20c-5 0-8 4-8 8 0 3-2 5-3 6 6 1 13 0 14-6"/></svg>Berus</button>
+    <button class="tool" data-tool="erase"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 26l16-16 10 10-12 12H12z"/><path d="M14 18l10 10M20 32h14"/></svg>Pemadam</button>
+    <div class="sizes" id="sizes"></div>
+    <button class="tool" id="undo"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 10L6 18l8 8"/><path d="M6 18h17a9 9 0 0 1 0 18h-5"/></svg>Undo</button>
+  </div>
+  <div class="stage"><div class="page" id="pagebox"><canvas id="color"></canvas><canvas id="lines"></canvas></div></div>
+  <div class="pal" id="pal"></div>
+</section>
+
+<div class="ov" id="ask"><div class="box"><h3 id="askq">Padam semua warna?</h3><div class="row"><button class="big" id="askno">Tak jadi</button><button class="big pri" id="askyes">Ya, padam</button></div></div></div>
+<div class="ov" id="view"><div class="box"><img id="viewimg" alt="Lukisan"><small>Tekan lama gambar ni untuk simpan ke Photos.</small><div class="row"><button class="big" id="viewdel">Buang</button><button class="big pri" id="viewclose">Tutup</button></div></div></div>
+<div class="toast" id="toast">Cantiknya!</div>
+
+<script>
+{
+const N=1024;
+/* ---------- line-art (original drawings) ---------- */
+const f=n=>+n.toFixed(1);
+const E=(x,y,rx,ry,a='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${a}/>`;
+const C=(x,y,r,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+const P=(d,a='')=>`<path d="${d}" ${a}/>`;
+const R=(x,y,w,h,rx=0,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${a}/>`;
+const L=d=>P(d,'fill="none"');
+const BK='fill="#000"';
+const rot=(a,x,y)=>`transform="rotate(${a} ${x} ${y})"`;
+const heart=(x,y,s)=>P(`M${x},${f(y+.42*s)} C${f(x-.12*s)},${f(y+.25*s)} ${f(x-.5*s)},${f(y+.05*s)} ${f(x-.5*s)},${f(y-.2*s)} C${f(x-.5*s)},${f(y-.45*s)} ${f(x-.15*s)},${f(y-.52*s)} ${x},${f(y-.25*s)} C${f(x+.15*s)},${f(y-.52*s)} ${f(x+.5*s)},${f(y-.45*s)} ${f(x+.5*s)},${f(y-.2*s)} C${f(x+.5*s)},${f(y+.05*s)} ${f(x+.12*s)},${f(y+.25*s)} ${x},${f(y+.42*s)}Z`);
+const star=(x,y,r)=>`<polygon points="${Array.from({length:10},(_,i)=>{const a=(-90+36*i)*Math.PI/180,q=i%2?r*.45:r;return f(x+q*Math.cos(a))+','+f(y+q*Math.sin(a))}).join(' ')}"/>`;
+const flower=(x,y,r)=>Array.from({length:5},(_,i)=>{const a=(-90+72*i)*Math.PI/180;return C(f(x+r*.75*Math.cos(a)),f(y+r*.75*Math.sin(a)),f(r*.5))}).join('')+C(x,y,f(r*.42));
+const cloud=(x,y,s)=>P(`M${f(x-s)},${f(y+.3*s)} A${f(.32*s)},${f(.32*s)} 0 0 1 ${f(x-.6*s)},${f(y-.15*s)} A${f(.42*s)},${f(.42*s)} 0 0 1 ${f(x+.15*s)},${f(y-.35*s)} A${f(.36*s)},${f(.36*s)} 0 0 1 ${f(x+.7*s)},${f(y-.05*s)} A${f(.3*s)},${f(.3*s)} 0 0 1 ${f(x+s)},${f(y+.3*s)}Z`);
+const eyes=(x1,x2,y,r=15)=>E(x1,y,r,f(r*1.35),BK)+E(x2,y,r,f(r*1.35),BK)+C(x1+5,y-8,5,'fill="#fff" stroke="none"')+C(x2+5,y-8,5,'fill="#fff" stroke="none"');
+
+const PAGES=[
+{id:'arnab',name:'Arnab Reben',d:()=>[
+ heart(150,150,90),heart(860,170,70),heart(130,830,70),heart(870,820,90),star(190,470,40),star(830,480,40),
+ E(500,770,150,140),E(420,890,62,36),E(580,890,62,36),heart(500,790,90),
+ E(410,240,58,150,rot(-12,410,240)),E(410,250,26,100,rot(-12,410,250)),
+ E(590,240,58,150,rot(12,590,240)),E(590,250,26,100,rot(12,590,250)),
+ E(500,465,220,175),
+ P('M380,135 L312,92 L318,190 Z'),P('M380,135 L448,92 L442,190 Z'),C(380,138,24),
+ eyes(425,575,460),E(380,525,34,19),E(620,525,34,19),E(500,500,15,10,BK),L('M468,522 Q484,545 500,526 Q516,545 532,522'),
+ E(372,735,42,62,rot(30,372,735)),E(628,735,42,62,rot(-30,628,735)),
+ L('M640,700 L690,600'),flower(700,565,42)]},
+{id:'kucing',name:'Kucing Tidur',d:()=>[
+ P('M210,95 A95,95 0 1 0 300,250 A75,75 0 1 1 210,95Z'),star(420,140,32),star(870,110,26),star(700,200,22),
+ L('M640,250 h60 l-60,70 h60'),L('M740,170 h44 l-44,52 h44'),L('M815,105 h30 l-30,36 h30'),
+ R(130,640,740,200,100),C(180,850,18),C(820,850,18),
+ L('M720,640 Q880,600 840,500 Q815,450 775,480'),
+ E(540,600,230,115),
+ P('M230,500 L245,385 L320,450 Z'),P('M355,445 L425,388 L430,505 Z'),
+ C(335,565,120),
+ L('M272,565 Q295,588 318,565'),L('M352,565 Q375,588 398,565'),
+ P('M323,600 L347,600 L335,614 Z',BK),L('M335,614 L335,630'),
+ L('M300,608 L225,596'),L('M300,620 L228,628'),L('M370,608 L445,596'),L('M370,620 L442,628'),
+ E(270,612,22,12),E(400,612,22,12),
+ E(470,690,48,24),E(620,690,48,24),heart(560,580,70)]},
+{id:'anjing',name:'Anak Anjing',d:()=>[
+ L('M650,800 Q760,760 740,660'),
+ E(500,770,170,130),E(410,895,65,36),E(590,895,65,36),
+ E(500,455,205,172),E(585,415,58,48),
+ eyes(430,570,430),
+ E(500,540,85,58),E(500,512,30,21,BK),L('M500,533 L500,560 M470,565 Q500,590 530,565'),
+ E(315,480,62,135,rot(18,315,480)),E(685,480,62,135,rot(-18,685,480)),
+ R(385,605,230,42,21),C(500,668,28),heart(500,668,30),
+ P('M770,860 h130 a24,24 0 1 1 10,40 a24,24 0 1 1 -10,40 h-130 a24,24 0 1 1 -10,-40 a24,24 0 1 1 10,-40Z'),
+ C(180,860,62),L('M118,860 Q180,830 242,860'),L('M180,798 Q150,860 180,922'),
+ flower(150,180,50),flower(850,200,40),star(830,560,30),star(170,560,30)]},
+{id:'beruang',name:'Beruang & Belon',d:()=>[
+ L('M330,320 Q380,450 470,610'),L('M500,270 Q500,450 495,610'),L('M670,320 Q620,450 530,610'),
+ E(330,215,85,105),P('M330,320 l-14,18 h28z'),E(500,165,85,105),P('M500,270 l-14,18 h28z'),E(670,215,85,105),P('M670,320 l-14,18 h28z'),
+ heart(330,215,60),star(500,165,40),flower(670,215,40),
+ E(500,780,170,145),E(500,810,92,82),E(405,905,64,40),E(595,905,64,40),
+ C(372,390,52),C(372,390,25),C(628,390,52),C(628,390,25),
+ C(500,500,152),eyes(445,555,480,13),E(500,550,70,50),E(500,525,24,16,BK),L('M500,541 L500,562 M475,570 Q500,590 525,570'),
+ E(395,560,24,13),E(605,560,24,13),
+ E(530,640,46,40),E(370,720,42,58,rot(20,370,720)),
+ cloud(150,820,110),cloud(860,700,90)]},
+{id:'kek',name:'Kek Hari Jadi',d:()=>[
+ E(500,870,340,50),
+ R(220,630,560,230,34),P('M220,690 Q255,730 290,690 Q325,730 360,690 Q395,730 430,690 Q465,730 500,690 Q535,730 570,690 Q605,730 640,690 Q675,730 710,690 Q745,730 780,690',`fill="none"`),
+ R(300,460,400,180,34),P('M300,515 Q333,555 366,515 Q400,555 433,515 Q466,555 500,515 Q533,555 566,515 Q600,555 633,515 Q666,555 700,515','fill="none"'),
+ heart(320,780,60),heart(500,780,60),heart(680,780,60),C(380,590,20),C(500,590,20),C(620,590,20),
+ R(395,330,30,130,8),R(485,330,30,130,8),R(575,330,30,130,8),
+ P('M410,320 C390,290 405,260 410,240 C415,260 430,290 410,320Z'),P('M500,320 C480,290 495,260 500,240 C505,260 520,290 500,320Z'),P('M590,320 C570,290 585,260 590,240 C595,260 610,290 590,320Z'),
+ star(180,200,45),star(820,220,45),star(260,420,28),star(760,420,28),heart(500,110,80),C(130,560,22),C(870,560,22)]},
+{id:'pelangi',name:'Pelangi & Awan',d:()=>[
+ L('M150,700 A350,350 0 0 1 850,700'),L('M210,700 A290,290 0 0 1 790,700'),L('M270,700 A230,230 0 0 1 730,700'),L('M330,700 A170,170 0 0 1 670,700'),L('M390,700 A110,110 0 0 1 610,700'),
+ cloud(195,700,170),cloud(805,700,170),
+ C(840,150,70),...Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return L(`M${f(840+95*Math.cos(a))},${f(150+95*Math.sin(a))} L${f(840+135*Math.cos(a))},${f(150+135*Math.sin(a))}`)}),
+ L('M150,180 q25,-30 50,0 q25,-30 50,0'),L('M310,120 q20,-24 40,0 q20,-24 40,0'),
+ heart(500,880,90),flower(200,900,45),flower(800,900,45),star(110,400,30),star(900,420,30)]},
+{id:'ikan',name:'Ikan di Laut',d:()=>[
+ L('M0,180 Q125,140 250,180 T500,180 T750,180 T1000,180'),
+ L('M0,820 Q250,770 500,820 T1000,820'),
+ P('M640,470 L820,360 L790,470 L820,580 Z'),
+ E(450,470,230,150),P('M420,330 Q480,250 560,340','fill="#fff"'),P('M430,600 Q470,670 530,610'),
+ L('M330,350 Q300,470 330,590'),L('M560,340 Q600,470 560,600'),
+ E(320,440,20,27,BK),C(326,432,7,'fill="#fff" stroke="none"'),
+ L('M250,520 Q280,540 300,515'),
+ C(760,280,24),C(800,220,16),C(770,170,11),C(230,250,20),C(200,300,13),
+ P('M120,820 C100,740 160,700 130,620 C110,560 150,520 150,520 C175,580 150,610 170,680 C190,750 160,780 170,820Z'),
+ P('M880,820 C860,750 910,700 890,630 C875,580 905,540 905,540 C935,600 915,640 925,700 C940,760 915,790 925,820Z'),
+ E(720,700,70,40),P('M785,700 L835,670 L835,730 Z'),C(690,695,8,BK),
+ star(500,900,55),C(300,915,30),L('M285,915 L315,915')]},
+{id:'rumah',name:'Rumah Comel',d:()=>[
+ C(140,140,65),cloud(700,130,90),
+ L('M0,860 Q500,820 1000,860'),
+ R(620,250,62,130),
+ R(250,450,500,390,10),P('M205,470 L500,215 L795,470 Z'),heart(500,370,70),
+ P('M440,840 V700 A60,60 0 0 1 560,700 V840 Z'),C(540,770,8,BK),
+ R(295,520,120,110,10),L('M355,520 V630 M295,575 H415'),R(585,520,120,110,10),L('M645,520 V630 M585,575 H705'),
+ R(280,630,150,32,10),R(570,630,150,32,10),
+ L('M465,860 Q470,930 420,1000'),L('M535,860 Q540,930 600,1000'),
+ L('M120,860 V720'),flower(120,690,40),L('M200,860 V750'),flower(200,725,32),L('M820,860 V720'),flower(820,690,40),L('M890,860 V760'),flower(890,735,30)]},
+{id:'ramarama',name:'Rama-rama & Bunga',d:()=>[
+ P('M500,430 C400,230 170,190 180,330 C190,450 330,470 500,450Z'),P('M500,430 C600,230 830,190 820,330 C810,450 670,470 500,450Z'),
+ P('M500,460 C390,470 260,560 320,630 C370,690 470,600 500,480Z'),P('M500,460 C610,470 740,560 680,630 C630,690 530,600 500,480Z'),
+ C(290,330,45),C(710,330,45),heart(370,560,50),heart(630,560,50),
+ E(500,460,26,110),C(500,335,36),L('M490,305 Q470,240 430,225'),L('M510,305 Q530,240 570,225'),C(428,222,12),C(572,222,12),
+ L('M150,1000 V830'),flower(150,790,60),P('M150,920 Q90,880 100,840 Q140,860 150,920Z'),
+ L('M500,1000 V860'),flower(500,820,55),
+ L('M850,1000 V830'),flower(850,790,60),P('M850,920 Q910,880 900,840 Q860,860 850,920Z'),
+ C(860,120,60),star(120,120,40)]},
+{id:'kapal',name:'Kapal Terbang',d:()=>[
+ cloud(170,180,120),cloud(830,160,100),cloud(200,820,130),cloud(820,850,120),
+ P('M220,440 L150,250 L270,270 L340,420 Z'),
+ P('M260,470 L200,560 L280,560 L350,480 Z'),
+ E(500,460,330,95),
+ P('M800,420 Q840,440 828,470 L760,470 Q760,430 800,420Z'),
+ C(400,445,24),C(480,445,24),C(560,445,24),C(640,445,24),
+ P('M440,490 L360,720 L470,720 L590,500 Z'),
+ L('M190,480 Q500,520 820,480'),
+ heart(300,445,40),star(500,90,30),star(560,960,26),star(80,520,24),star(930,560,24)]}
+];
+const svgOf=p=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${N}" height="${N}"><rect width="1000" height="1000" fill="#fff"/><g fill="#fff" stroke="#000" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${p.d().join('')}</g></svg>`;
+const svgURL=p=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(p));
+
+/* ---------- storage (IndexedDB, safe fallback) ---------- */
+const mem={kv:new Map(),gallery:new Map(),pages:new Map()};let dbp;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('jom-mewarna',1);r.onupgradeneeded=()=>{for(const s of['kv','gallery','pages'])if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function tx(store,mode,fn){try{const d=await db();return await new Promise((res,rej)=>{const t=d.transaction(store,mode),req=fn(t.objectStore(store));t.oncomplete=()=>res(req&&req.result);t.onerror=t.onabort=()=>rej(t.error)})}catch(e){return null}}
+const put=(s,k,v)=>{mem[s].set(k,v);return tx(s,'readwrite',o=>o.put(v,k))};
+const get=async(s,k)=>(await tx(s,'readonly',o=>o.get(k)))??mem[s].get(k);
+const del=(s,k)=>{mem[s].delete(k);return tx(s,'readwrite',o=>o.delete(k))};
+async function all(s){const ks=await tx(s,'readonly',o=>o.getAllKeys()),vs=await tx(s,'readonly',o=>o.getAll());if(ks&&vs)return ks.map((k,i)=>[k,vs[i]]);return[...mem[s]]}
+
+/* ---------- home ---------- */
+const $=id=>document.getElementById(id);
+const grid=$('grid');let tab='pages';const urls=[];
+const ICON_ADD='<svg viewBox="0 0 64 64" fill="none" stroke="#e8457c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="40" rx="8"/><circle cx="24" cy="26" r="5"/><path d="M8 46l14-12 10 8 8-6 16 12"/></svg>';
+const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="#e8457c" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function blobURL(b){const u=URL.createObjectURL(b);urls.push(u);return u}
+async function renderHome(){
+  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  if(tab==='pages'){
+    const custom=await all('pages');
+    grid.innerHTML=PAGES.map(p=>`<button class="card" data-open="${p.id}"><img alt="" src="${svgURL(p)}">${p.name}</button>`).join('')
+      +custom.map(([k,v])=>`<div class="card" style="padding:0;background:none;box-shadow:none"><button class="card" style="width:100%" data-open="${k}"><img alt="" src="${blobURL(v.blob)}"><span class="nm"></span></button><button class="del" data-delpage="${k}" aria-label="Buang">${ICON_X}</button></div>`).join('')
+      +`<button class="card add" id="addimg">${ICON_ADD}Masukkan gambar sendiri</button>`;
+    const nms=grid.querySelectorAll('.nm');custom.forEach(([k,v],i)=>nms[i].textContent=v.name);
+  }else{
+    const g=(await all('gallery')).sort((a,b)=>b[0]-a[0]);
+    grid.innerHTML=g.length?g.map(([k,v])=>`<button class="card" data-view="${k}"><img alt="" src="${blobURL(v)}"></button>`).join(''):'<div class="empty">Belum ada lukisan lagi. Warnakan satu gambar, lepas tu tekan Simpan.</div>';
+  }
+}
+grid.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='addimg')return $('file').click();
+  if(t.dataset.open)return openPage(t.dataset.open);
+  if(t.dataset.delpage){askYes('Buang gambar ni?',async()=>{await del('pages',t.dataset.delpage);await del('kv','p:'+t.dataset.delpage);renderHome()});return}
+  if(t.dataset.view){const v=await get('gallery',+t.dataset.view);if(!v)return;viewKey=+t.dataset.view;$('viewimg').src=blobURL(v);$('view').classList.add('on')}
+});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderHome()});
+let viewKey=null;
+$('viewclose').onclick=()=>$('view').classList.remove('on');
+$('viewdel').onclick=()=>askYes('Buang lukisan ni?',async()=>{await del('gallery',viewKey);$('view').classList.remove('on');renderHome()});
+
+/* import own picture -> clean line-art */
+$('file').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const img=await loadImg(URL.createObjectURL(file));
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,N,N);const s=Math.min(N/img.width,N/img.height);
+  x.drawImage(img,(N-img.width*s)/2,(N-img.height*s)/2,img.width*s,img.height*s);
+  const d=x.getImageData(0,0,N,N),a=d.data;
+  for(let i=0;i<a.length;i+=4){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];const v=l<140?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}
+  x.putImageData(d,0,0);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const n=(await all('pages')).length+1;
+  await put('pages','u'+Date.now(),{name:'Gambar aku '+n,blob});tab='pages';renderHome();
+};
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+
+/* ---------- painting ---------- */
+const colorC=$('color'),lineC=$('lines');colorC.width=colorC.height=lineC.width=lineC.height=N;
+const cx=colorC.getContext('2d',{willReadFrequently:true}),lx=lineC.getContext('2d',{willReadFrequently:true});
+let mask=null,cur=null,tool='fill',size=1,color='#ff8fb8';const undo=[];
+const COLORS=['#ff8fb8','#ffc2d9','#e8457c','#f2545b','#ff9f43','#ffd3a5','#ffe066','#b8e986','#4cc38a','#a8e6cf','#8fd3ff','#4d96ff','#3a4a9f','#c9b6ff','#9b5de5','#a0704b','#e8c39e','#b0b0b0','#444444','#ffffff'];
+const SIZES=[10,24,48];
+$('pal').innerHTML='<div class="cur" id="curc"></div>'+COLORS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Warna"></button>`).join('')+'<label class="sw custom" aria-label="Warna lain"><input type="color" id="pick" value="#ff8fb8"></label>';
+$('sizes').innerHTML=SIZES.map((s,i)=>`<button class="sz" data-s="${i}" aria-label="Saiz"><i style="width:${8+i*9}px;height:${8+i*9}px"></i></button>`).join('');
+function setColor(c){color=c;$('curc').style.background=c;document.querySelectorAll('.sw[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+function setTool(t){tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t))}
+function setSize(i){size=i;document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',+b.dataset.s===i))}
+$('pal').onclick=e=>{const b=e.target.closest('[data-c]');if(b){setColor(b.dataset.c);if(tool==='erase')setTool('fill')}};
+$('pick').oninput=e=>{setColor(e.target.value);if(tool==='erase')setTool('fill')};
+document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('sizes').onclick=e=>{const b=e.target.closest('.sz');if(b)setSize(+b.dataset.s)};
+setColor(color);setSize(1);
+
+async function openPage(id){
+  const p=PAGES.find(p=>p.id===id);let src,name;
+  if(p){src=svgURL(p);name=p.name}else{const v=await get('pages',id);if(!v)return;src=URL.createObjectURL(v.blob);name=v.name}
+  const img=await loadImg(src);
+  lx.clearRect(0,0,N,N);lx.fillStyle='#fff';lx.fillRect(0,0,N,N);lx.drawImage(img,0,0,N,N);
+  const d=lx.getImageData(0,0,N,N),a=d.data;mask=new Uint8Array(N*N);
+  for(let i=0,j=0;i<a.length;i+=4,j++){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];const al=Math.max(0,Math.min(255,(230-l)*1.6));a[i]=a[i+1]=a[i+2]=0;a[i+3]=al;mask[j]=al>110?1:0}
+  lx.putImageData(d,0,0);
+  cx.clearRect(0,0,N,N);undo.length=0;
+  const saved=await get('kv','p:'+id);if(saved){try{cx.drawImage(await loadImg(URL.createObjectURL(saved)),0,0,N,N)}catch(e){}}
+  cur=id;$('ptitle').textContent=name;
+  $('home').classList.remove('on');$('paint').classList.add('on');
+}
+async function saveProgress(){if(!cur)return;const b=await new Promise(r=>colorC.toBlob(r,'image/png'));if(b)await put('kv','p:'+cur,b)}
+$('back').onclick=async()=>{await saveProgress();cur=null;$('paint').classList.remove('on');$('home').classList.add('on');renderHome()};
+function snap(){undo.push(cx.getImageData(0,0,N,N));if(undo.length>10)undo.shift()}
+$('undo').onclick=()=>{const s=undo.pop();if(s){cx.putImageData(s,0,0);saveSoon()}};
+$('clear').onclick=()=>askYes('Padam semua warna?',()=>{snap();cx.clearRect(0,0,N,N);saveSoon()});
+$('save').onclick=async()=>{
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(colorC,0,0);x.drawImage(lineC,0,0);
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));await put('gallery',Date.now(),b);await saveProgress();toast('Cantiknya! Dah simpan')
+};
+let st;const saveSoon=()=>{clearTimeout(st);st=setTimeout(saveProgress,1200)};
+
+function hex(c){const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function fill(x0,y0){
+  if(!mask)return;let s0=y0*N+x0;
+  if(mask[s0]){let best=-1,bd=1e9;for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const x=x0+dx,y=y0+dy;if(x<0||y<0||x>=N||y>=N)continue;const k=y*N+x;if(!mask[k]&&dx*dx+dy*dy<bd){bd=dx*dx+dy*dy;best=k}}if(best<0)return;s0=best}
+  snap();const img=cx.getImageData(0,0,N,N),d=img.data,[r,g,b]=hex(color);
+  const seen=new Uint8Array(N*N),stack=[s0];seen[s0]=1;
+  while(stack.length){const p=stack.pop(),x=p%N;
+    if(x>0&&!seen[p-1]&&!mask[p-1]){seen[p-1]=1;stack.push(p-1)}
+    if(x<N-1&&!seen[p+1]&&!mask[p+1]){seen[p+1]=1;stack.push(p+1)}
+    if(p>=N&&!seen[p-N]&&!mask[p-N]){seen[p-N]=1;stack.push(p-N)}
+    if(p<N*N-N&&!seen[p+N]&&!mask[p+N]){seen[p+N]=1;stack.push(p+N)}}
+  for(let pass=1;pass<=3;pass++)for(let p=0;p<N*N;p++){if(seen[p]!==pass)continue;const x=p%N;
+    for(const q of[x>0?p-1:-1,x<N-1?p+1:-1,p-N,p+N])if(q>=0&&q<N*N&&!seen[q]&&mask[q])seen[q]=pass+1}
+  for(let p=0;p<N*N;p++)if(seen[p]){const i=p*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
+  cx.putImageData(img,0,0);saveSoon();
+}
+function pos(e){const r=colorC.getBoundingClientRect();return[(e.clientX-r.left)*N/r.width,(e.clientY-r.top)*N/r.height]}
+let drawing=null;
+colorC.addEventListener('pointerdown',e=>{
+  e.preventDefault();const[x,y]=pos(e);
+  if(tool==='fill'){if(e.isPrimary)fill(Math.floor(x),Math.floor(y));return}
+  if(drawing)return;snap();colorC.setPointerCapture(e.pointerId);
+  drawing={id:e.pointerId,x,y};cx.globalCompositeOperation=tool==='erase'?'destination-out':'source-over';
+  cx.strokeStyle=cx.fillStyle=color;cx.lineCap=cx.lineJoin='round';
+  const w=SIZES[size]*(tool==='erase'?1.6:1);cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fill();
+});
+colorC.addEventListener('pointermove',e=>{
+  if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of evs.length?evs:[e]){const[x,y]=pos(ev);const pr=ev.pointerType==='pen'&&ev.pressure>0?.5+ev.pressure:1;
+    cx.lineWidth=SIZES[size]*(tool==='erase'?1.6:1)*pr;cx.beginPath();cx.moveTo(drawing.x,drawing.y);cx.lineTo(x,y);cx.stroke();drawing.x=x;drawing.y=y}
+});
+const end=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;cx.globalCompositeOperation='source-over';saveSoon()}};
+colorC.addEventListener('pointerup',end);colorC.addEventListener('pointercancel',end);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+
+/* ---------- dialogs ---------- */
+let askFn=null;
+function askYes(q,fn){$('askq').textContent=q;askFn=fn;$('ask').classList.add('on')}
+$('askno').onclick=()=>$('ask').classList.remove('on');
+$('askyes').onclick=()=>{$('ask').classList.remove('on');askFn&&askFn()};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()});
+
+renderHome();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
