@@ -94,6 +94,8 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .box h3{margin:0 0 16px;font-size:26px}
 .box .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .box img{width:100%;border-radius:18px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;pointer-events:auto}
+#impmodes .big.on{background:#e8457c;color:#fff}
+.box{max-height:calc(100dvh - 40px);overflow-y:auto}
 .box small{display:block;margin-top:8px;font-size:15px}
 .toast{position:fixed;left:50%;top:calc(var(--st) + 90px);transform:translateX(-50%) scale(.6);opacity:0;background:var(--berry);color:#fff;font-size:28px;font-weight:800;padding:14px 30px;border-radius:40px;z-index:20;pointer-events:none;transition:.25s}
 .toast.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -135,6 +137,10 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 
 <div class="ov" id="ask"><div class="box"><h3 id="askq">Padam semua warna?</h3><div class="row"><button class="big" id="askno">Tak jadi</button><button class="big pri" id="askyes">Ya, padam</button></div></div></div>
 <div class="ov" id="view"><div class="box"><img id="viewimg" alt="Lukisan"><small>Tekan lama gambar ni untuk simpan ke Photos.</small><div class="row"><button class="big" id="viewdel">Buang</button><button class="big pri" id="viewclose">Tutup</button></div></div></div>
+<div class="ov" id="imp"><div class="box"><h3>Tukar jadi gambar mewarna</h3><canvas id="impc" style="width:100%;max-width:420px;aspect-ratio:1;border-radius:18px;border:3px solid #f3a9c6"></canvas>
+<div class="row" id="impmodes"><button class="big" data-im="0">Garis asal</button><button class="big" data-im="1">Garis sikit</button><button class="big" data-im="2">Sederhana</button><button class="big" data-im="3">Garis banyak</button></div>
+<small>Gambar berwarna pun boleh. Pilih yang garisan paling cantik.</small>
+<div class="row"><button class="big" id="impno">Tak jadi</button><button class="big pri" id="impyes">Guna gambar ni</button></div></div></div>
 <div class="toast" id="toast">Cantiknya!</div>
 
 <script>
@@ -256,6 +262,112 @@ const PAGES=[
  P('M440,490 L360,720 L470,720 L590,500 Z'),
  L('M190,480 Q500,520 820,480'),
  heart(300,445,40),star(500,90,30),star(560,960,26),star(80,520,24),star(930,560,24)]}
+,{id:'unikorn',name:'Unikorn Pelangi',d:()=>[
+ star(130,130,40),star(870,140,36),heart(150,880,70),heart(860,880,70),cloud(150,400,90),cloud(860,420,80),
+ P('M640,680 Q800,640 820,780 Q760,740 700,760 Q720,710 640,720Z'),
+ R(390,720,60,140,25),R(550,720,60,140,25),R(390,840,60,30,10),R(550,840,60,30,10),E(500,700,160,110),
+ C(360,330,60),C(420,280,62),C(500,262,62),C(580,280,62),C(640,330,60),C(330,410,50),C(670,410,50),
+ P('M395,330 L375,230 L450,290 Z'),P('M605,330 L625,230 L550,290 Z'),
+ E(500,450,165,150),
+ P('M470,315 L500,140 L530,315 Z'),L('M478,270 L522,250 M486,220 L514,205'),
+ eyes(440,560,430),E(395,480,26,14),E(605,480,26,14),
+ E(500,545,92,58),E(470,545,9,12,BK),E(530,545,9,12,BK),L('M470,575 Q500,595 530,575'),
+ heart(500,715,60)]},
+{id:'panda',name:'Panda & Buluh',d:()=>[
+ R(110,150,46,760,20),L('M110,330 H156 M110,520 H156 M110,710 H156'),P('M156,330 Q230,280 260,300 Q220,340 156,350Z'),P('M156,520 Q240,470 270,500 Q220,540 156,540Z'),
+ R(844,200,46,710,20),L('M844,380 H890 M844,570 H890 M844,760 H890'),P('M844,380 Q770,330 740,350 Q780,390 844,400Z'),
+ E(500,760,180,150),E(500,790,95,85),E(400,900,65,40),E(600,900,65,40),
+ C(360,330,58),C(640,330,58),
+ C(500,470,170),
+ E(430,460,48,60,rot(25,430,460)),E(570,460,48,60,rot(-25,570,460)),
+ C(435,465,15,BK),C(565,465,15,BK),
+ E(500,530,26,18,BK),L('M500,548 L500,566 M475,572 Q500,592 525,572'),E(400,540,24,13),E(600,540,24,13),
+ E(360,700,45,65,rot(30,360,700)),E(640,700,45,65,rot(-30,640,700)),heart(500,790,60)]},
+{id:'aiskrim',name:'Ais Krim Sedap',d:()=>[
+ P('M360,560 L500,950 L640,560 Z'),L('M400,640 L590,760 M380,600 L560,860 M620,640 L430,760 M640,600 L460,860'),
+ P('M330,580 C320,500 380,450 420,470 C430,400 570,400 580,470 C620,450 680,500 670,580 Q640,620 610,580 Q580,630 550,585 Q520,630 490,585 Q460,630 430,585 Q400,630 370,585 Q345,620 330,580Z'),
+ C(420,350,110),C(580,350,110),
+ C(500,250,120),
+ eyes(460,540,260,13),E(430,300,22,12),E(570,300,22,12),L('M475,295 Q500,318 525,295'),
+ C(500,115,30),L('M500,85 Q510,50 540,40'),
+ L('M380,330 l16,10 M600,380 l14,-12 M640,320 l-4,18 M360,400 l18,-4 M560,330 l8,14'),
+ star(160,200,40),star(840,200,40),heart(170,700,70),heart(830,700,70),C(200,450,25),C(800,450,25)]},
+{id:'dino',name:'Dino Comel',d:()=>[
+ C(860,140,60),cloud(220,150,100),
+ L('M0,880 Q500,840 1000,880'),
+ P('M720,600 Q880,620 940,780 Q820,720 720,700Z'),
+ P('M340,520 L385,430 L430,510Z'),P('M430,480 L485,380 L540,470Z'),P('M540,470 L600,380 L650,490Z'),P('M640,510 L700,430 L735,550Z'),
+ E(530,640,240,150),E(540,690,140,80),
+ R(370,720,80,150,35),R(580,720,80,150,35),
+ E(340,540,75,110,rot(-35,340,540)),E(250,440,120,95),
+ C(230,420,15,BK),C(236,413,5,'fill="#fff" stroke="none"'),L('M160,480 Q200,510 240,490'),E(290,470,22,12),
+ C(470,620,22),C(610,600,18),C(680,660,15),flower(860,820,40),flower(140,840,35)]},
+{id:'hamster',name:'Hamster & Strawberi',d:()=>[
+ C(330,330,55),C(330,330,28),C(670,330,55),C(670,330,28),
+ E(500,560,260,220),E(500,640,150,120),
+ eyes(420,580,500,15),E(370,560,32,18),E(630,560,32,18),E(500,545,14,10,BK),L('M470,565 Q485,582 500,566 Q515,582 530,566'),
+ P('M500,610 C420,560 380,680 430,740 C460,780 500,800 500,800 C500,800 540,780 570,740 C620,680 580,560 500,610Z'),
+ P('M440,615 L470,580 L500,610 L530,580 L560,615 Q500,640 440,615Z'),
+ C(470,680,5,BK),C(530,680,5,BK),C(500,720,5,BK),C(460,740,5,BK),C(540,740,5,BK),
+ E(410,690,40,30),E(590,690,40,30),E(390,790,55,30),E(610,790,55,30),
+ flower(150,160,50),flower(850,160,50),heart(150,880,70),heart(850,880,70),star(500,130,40)]},
+{id:'burunghantu',name:'Burung Hantu Malam',d:()=>[
+ P('M820,90 A90,90 0 1 0 910,240 A70,70 0 1 1 820,90Z'),star(150,120,40),star(350,90,25),star(620,120,30),star(120,350,25),
+ P('M0,800 Q300,760 600,790 L1000,780 L1000,840 L600,850 Q300,830 0,860Z'),
+ E(500,560,220,250),
+ P('M310,420 L300,300 L380,360Z'),P('M690,420 L700,300 L620,360Z'),
+ E(500,640,130,150),
+ L('M440,600 q20,20 40,0 q20,20 40,0 M420,660 q20,20 40,0 q20,20 40,0 q20,20 40,0 M440,720 q20,20 40,0 q20,20 40,0'),
+ C(410,440,80),C(590,440,80),C(410,440,38),C(590,440,38),C(410,440,16,BK),C(590,440,16,BK),
+ P('M480,490 L520,490 L500,540Z'),
+ P('M290,520 Q230,650 300,760 Q330,640 320,540Z'),P('M710,520 Q770,650 700,760 Q670,640 680,540Z'),
+ P('M420,800 l-20,30 M450,805 l0,35 M480,800 l20,30 M520,800 l-20,30 M550,805 l0,35 M580,800 l20,30','fill="none"')]},
+{id:'istana',name:'Istana Puteri',d:()=>[
+ cloud(160,150,90),cloud(840,120,80),
+ L('M0,900 Q500,870 1000,900'),
+ R(150,420,140,460),R(710,420,140,460),
+ P('M135,430 L220,230 L305,430Z'),P('M695,430 L780,230 L865,430Z'),
+ L('M220,230 V160'),P('M220,160 L290,180 L220,200Z'),L('M780,230 V160'),P('M780,160 L850,180 L780,200Z'),
+ R(290,500,420,380),
+ P('M290,500 V460 H340 V500 H390 V460 H440 V500 H560 V460 H610 V500 H660 V460 H710 V500','fill="none"'),
+ R(400,330,200,170),P('M380,340 L500,180 L620,340Z'),L('M500,180 V110'),P('M500,110 L570,130 L500,150Z'),
+ heart(500,420,70),
+ P('M420,880 V740 A80,80 0 0 1 580,740 V880Z'),L('M500,660 V880'),
+ heart(220,520,60),heart(780,520,60),R(195,650,50,80,25),R(755,650,50,80,25),
+ C(350,600,30),C(650,600,30),flower(90,860,40),flower(910,860,40)]},
+{id:'roket',name:'Roket ke Angkasa',d:()=>[
+ C(180,200,90),L('M70,230 Q180,150 290,170'),E(180,200,150,40,'fill="none" '+rot(-15,180,200)),
+ C(830,780,70),C(810,760,15),C(860,800,10),
+ star(820,170,40),star(650,90,25),star(110,600,30),star(250,860,30),star(900,450,25),star(380,120,20),
+ P('M440,700 Q500,900 560,700Z'),P('M470,700 Q500,820 530,700Z'),
+ P('M400,560 L320,720 L420,680Z'),P('M600,560 L680,720 L580,680Z'),
+ P('M500,180 C600,280 610,500 590,700 H410 C390,500 400,280 500,180Z'),
+ L('M430,300 Q500,320 570,300'),
+ C(500,420,62),C(500,420,40),
+ R(470,560,60,90,20)]},
+{id:'penguin',name:'Penguin & Salji',d:()=>[
+ star(150,120,35),star(850,150,35),star(300,250,25),star(700,80,25),star(900,450,25),
+ L('M0,860 Q500,820 1000,860'),
+ P('M700,860 V720 A140,140 0 0 1 980,720 V860Z'),L('M700,760 H980 M760,720 V760 M840,640 V760 M920,720 V760 M780,860 V800 A60,60 0 0 1 900,800 V860'),
+ E(420,610,200,240),E(420,660,135,180),
+ P('M240,540 Q150,640 210,720 Q250,640 260,580Z'),P('M600,540 Q690,640 630,720 Q590,640 580,580Z'),
+ eyes(370,470,480,14),E(340,520,24,13),E(500,520,24,13),
+ P('M390,520 L450,520 L420,560Z'),
+ R(270,570,300,45,22),R(470,600,50,110,20),
+ E(340,855,60,25),E(500,855,60,25),
+ C(420,350,0)]},
+{id:'cendawan',name:'Rumah Cendawan',d:()=>[
+ C(140,140,60),cloud(780,150,100),
+ L('M0,870 Q500,830 1000,870'),
+ R(370,540,260,320,40),
+ P('M200,560 C200,300 800,300 800,560 Q500,610 200,560Z'),
+ C(330,450,40),C(500,390,45),C(670,450,40),C(420,520,25),C(590,520,25),
+ P('M450,860 V720 A50,50 0 0 1 550,720 V860Z'),C(530,790,7,BK),
+ C(430,640,30),L('M400,640 H460 M430,610 V670'),C(570,640,30),L('M540,640 H600 M570,610 V670'),
+ L('M130,870 V740'),flower(130,710,40),L('M870,870 V740'),flower(870,710,40),
+ P('M210,770 Q260,700 300,770Z'),R(242,770,18,50,6),
+ P('M690,700 C610,640 610,590 690,620 C770,590 770,640 690,700Z'),C(690,650,8,BK)]}
+
 ];
 const svgOf=p=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${N}" height="${N}"><rect width="1000" height="1000" fill="#fff"/><g fill="#fff" stroke="#000" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${p.d().join('')}</g></svg>`;
 const svgURL=p=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(p));
@@ -301,17 +413,46 @@ let viewKey=null;
 $('viewclose').onclick=()=>$('view').classList.remove('on');
 $('viewdel').onclick=()=>askYes('Buang lukisan ni?',async()=>{await del('gallery',viewKey);$('view').classList.remove('on');renderHome()});
 
-/* import own picture -> clean line-art */
+/* import own picture -> clean line-art (works for coloured pictures too) */
+let srcData=null,imMode=2;const imC=document.createElement('canvas');imC.width=imC.height=N;
 $('file').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   const img=await loadImg(URL.createObjectURL(file));
-  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+  const x=imC.getContext('2d',{willReadFrequently:true});
   x.fillStyle='#fff';x.fillRect(0,0,N,N);const s=Math.min(N/img.width,N/img.height);
   x.drawImage(img,(N-img.width*s)/2,(N-img.height*s)/2,img.width*s,img.height*s);
-  const d=x.getImageData(0,0,N,N),a=d.data;
-  for(let i=0;i<a.length;i+=4){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];const v=l<140?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}
-  x.putImageData(d,0,0);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  srcData=x.getImageData(0,0,N,N);
+  let sat=0,cnt=0;const a=srcData.data;
+  for(let i=0;i<a.length;i+=40){const mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);sat+=mx-mn;cnt++}
+  imMode=sat/cnt<18?0:2;showMode();$('imp').classList.add('on');
+};
+function lineArt(mode){
+  const a=srcData.data,out=new ImageData(N,N),o=out.data,M=N*N;
+  const ink=new Uint8Array(M);
+  if(mode===0){for(let p=0,i=0;p<M;p++,i+=4)ink[p]=(.3*a[i]+.59*a[i+1]+.11*a[i+2])<140?1:0}
+  else{
+    const ch=[new Float32Array(M),new Float32Array(M),new Float32Array(M)];
+    for(let p=0,i=0;p<M;p++,i+=4){ch[0][p]=a[i];ch[1][p]=a[i+1];ch[2][p]=a[i+2]}
+    const blur=(src,r)=>{const t=new Float32Array(M),d=new Float32Array(M),k=2*r+1;
+      for(let y=0;y<N;y++){let acc=0;for(let x=-r;x<=r;x++)acc+=src[y*N+Math.min(N-1,Math.max(0,x))];for(let x=0;x<N;x++){t[y*N+x]=acc/k;acc+=src[y*N+Math.min(N-1,x+r+1)]-src[y*N+Math.max(0,x-r)]}}
+      for(let x=0;x<N;x++){let acc=0;for(let y=-r;y<=r;y++)acc+=t[Math.min(N-1,Math.max(0,y))*N+x];for(let y=0;y<N;y++){d[y*N+x]=acc/k;acc+=t[Math.min(N-1,y+r+1)*N+x]-t[Math.max(0,y-r)*N+x]}}return d};
+    const r=[3,2,1][mode-1],th=[55,36,24][mode-1];
+    const bl=ch.map(c=>blur(blur(c,r),r));
+    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const p=y*N+x;let g=0;
+      for(const c of bl){const gx=c[p+1]-c[p-1]+.5*(c[p-N+1]-c[p-N-1]+c[p+N+1]-c[p+N-1]),gy=c[p+N]-c[p-N]+.5*(c[p+N-1]-c[p-N-1]+c[p+N+1]-c[p-N+1]);g=Math.max(g,Math.hypot(gx,gy))}
+      if(g>th)ink[p]=1}
+    const lum=bl[0].map((v,i)=>.3*v+.59*bl[1][i]+.11*bl[2][i]);for(let p=0;p<M;p++)if(lum[p]<45)ink[p]=1;
+    for(let k=0;k<2;k++){const t=ink.slice();for(let p=N;p<M-N;p++)if(t[p]){ink[p-1]=ink[p+1]=ink[p-N]=ink[p+N]=1}}
+  }
+  for(let p=0,i=0;p<M;p++,i+=4){const v=ink[p]?0:255;o[i]=o[i+1]=o[i+2]=v;o[i+3]=255}
+  return out;
+}
+function showMode(){document.querySelectorAll('[data-im]').forEach(b=>b.classList.toggle('on',+b.dataset.im===imMode));
+  const c=$('impc');c.width=c.height=N;c.getContext('2d').putImageData(lineArt(imMode),0,0)}
+$('impmodes').onclick=e=>{const b=e.target.closest('[data-im]');if(b){imMode=+b.dataset.im;showMode()}};
+$('impno').onclick=()=>{$('imp').classList.remove('on');srcData=null};
+$('impyes').onclick=async()=>{
+  const blob=await new Promise(r=>$('impc').toBlob(r,'image/png'));$('imp').classList.remove('on');srcData=null;
   const n=(await all('pages')).length+1;
   await put('pages','u'+Date.now(),{name:'Gambar aku '+n,blob});tab='pages';renderHome();
 };
