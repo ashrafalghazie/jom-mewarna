@@ -64,6 +64,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .tools{grid-area:tools;display:flex;flex-direction:column;gap:10px;align-items:center;overflow-y:auto}
 .tool{width:84px;min-height:78px;border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 4px 0 var(--line);gap:2px}
 .tool svg{width:38px;height:38px}
+@media (orientation:landscape) and (min-width:761px){.tool{min-height:62px;font-size:13px}.tool svg{width:30px;height:30px}.sz{height:40px}}
 .tool.on{background:var(--berry);color:#fff;box-shadow:0 4px 0 #b02a5c}
 .sizes{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:22px;padding:8px;box-shadow:0 4px 0 var(--line)}
 .sz{width:64px;height:48px;border-radius:16px;display:grid;place-items:center}
@@ -77,7 +78,7 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
 .cur{grid-column:1/-1;height:44px;border-radius:16px;border:3px solid #0001;margin-bottom:4px}
 @media (orientation:portrait),(max-width:760px){
  #paint.on{grid-template:"top" auto "stage" minmax(0,1fr) "tools" auto "pal" auto/minmax(0,1fr)}
- .page{width:min(100%,calc(100dvh - 330px - var(--st) - var(--sb)))}
+ .page{width:min(100%,calc(100dvh - 420px - var(--st) - var(--sb)))}
  .tools{flex-direction:row;justify-content:center;overflow:visible;flex-wrap:wrap}
  .tool{width:76px;min-height:68px}
  .sizes{flex-direction:row}
@@ -126,7 +127,10 @@ button:focus-visible{outline:4px solid var(--berry);outline-offset:3px}
   </div>
   <div class="tools">
     <button class="tool on" data-tool="fill"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 18l12-12 12 12-12 12z"/><path d="M8 18h24"/><path d="M34 26c0 0-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z" fill="currentColor"/></svg>Isi</button>
-    <button class="tool" data-tool="brush"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M30 5l5 5-15 15-5-5z"/><path d="M15 20c-5 0-8 4-8 8 0 3-2 5-3 6 6 1 13 0 14-6"/></svg>Berus</button>
+    <button class="tool" data-tool="brush"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M30 5l5 5-15 15-5-5z"/><path d="M15 20c-5 0-8 4-8 8 0 3-2 5-3 6 6 1 13 0 14-6"/></svg>Pen</button>
+    <button class="tool" data-tool="crayon"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 34l-3-3 20-20 6-2-2 6-20 20z"/><path d="M24 14l3 3M6 36h3" /><path d="M14 24l3 3" stroke-dasharray="1 4"/></svg>Krayon</button>
+    <button class="tool" data-tool="rainbow"><svg viewBox="0 0 40 40" fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M6 30a14 14 0 0 1 28 0" stroke="#f2545b"/><path d="M11 30a9 9 0 0 1 18 0" stroke="#ffd34d"/><path d="M16 30a4 4 0 0 1 8 0" stroke="#4d96ff"/></svg>Pelangi</button>
+    <button class="tool" data-tool="stamp" id="stampbtn"><svg viewBox="-20 -20 40 40" id="stampic"></svg>Cop</button>
     <button class="tool" data-tool="erase"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 26l16-16 10 10-12 12H12z"/><path d="M14 18l10 10M20 32h14"/></svg>Pemadam</button>
     <div class="sizes" id="sizes"></div>
     <button class="tool" id="undo"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M14 10L6 18l8 8"/><path d="M6 18h17a9 9 0 0 1 0 18h-5"/></svg>Undo</button>
@@ -161,6 +165,11 @@ const flower=(x,y,r)=>Array.from({length:5},(_,i)=>{const a=(-90+72*i)*Math.PI/1
 const cloud=(x,y,s)=>P(`M${f(x-s)},${f(y+.3*s)} A${f(.32*s)},${f(.32*s)} 0 0 1 ${f(x-.6*s)},${f(y-.15*s)} A${f(.42*s)},${f(.42*s)} 0 0 1 ${f(x+.15*s)},${f(y-.35*s)} A${f(.36*s)},${f(.36*s)} 0 0 1 ${f(x+.7*s)},${f(y-.05*s)} A${f(.3*s)},${f(.3*s)} 0 0 1 ${f(x+s)},${f(y+.3*s)}Z`);
 const eyes=(x1,x2,y,r=15)=>E(x1,y,r,f(r*1.35),BK)+E(x2,y,r,f(r*1.35),BK)+C(x1+5,y-8,5,'fill="#fff" stroke="none"')+C(x2+5,y-8,5,'fill="#fff" stroke="none"');
 
+const PAPER=[
+{id:'kosong',name:'Kertas Kosong',free:1,d:()=>[]},
+{id:'bergaris',name:'Kertas Bergaris',free:1,d:()=>[...Array.from({length:13},(_,i)=>`<path d="M40,${140+i*65} H960" stroke="#9cc9f5" stroke-width="4" fill="none"/>`),'<path d="M140,40 V960" stroke="#ff9fb8" stroke-width="4" fill="none"/>']},
+{id:'petak',name:'Kertas Petak',free:1,d:()=>Array.from({length:19},(_,i)=>`<path d="M${50+i*50},20 V980 M20,${50+i*50} H980" stroke="#c7dcf5" stroke-width="3" fill="none"/>`)}
+];
 const PAGES=[
 {id:'arnab',name:'Arnab Reben',d:()=>[
  heart(150,150,90),heart(860,170,70),heart(130,830,70),heart(870,820,90),star(190,470,40),star(830,480,40),
@@ -369,8 +378,9 @@ const PAGES=[
  P('M690,700 C610,640 610,590 690,620 C770,590 770,640 690,700Z'),C(690,650,8,BK)]}
 
 ];
-const svgOf=p=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${N}" height="${N}"><rect width="1000" height="1000" fill="#fff"/><g fill="#fff" stroke="#000" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${p.d().join('')}</g></svg>`;
-const svgURL=p=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(p));
+const ALL=()=>PAPER.concat(PAGES);
+const svgOf=(p,bg=1)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${N}" height="${N}">${bg?'<rect width="1000" height="1000" fill="#fff"/>':''}<g fill="#fff" stroke="#000" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${p.d().join('')}</g></svg>`;
+const svgURL=(p,bg=1)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(p,bg));
 
 /* ---------- storage (IndexedDB, safe fallback) ---------- */
 const mem={kv:new Map(),gallery:new Map(),pages:new Map()};let dbp;
@@ -392,7 +402,7 @@ async function renderHome(){
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   if(tab==='pages'){
     const custom=await all('pages');
-    grid.innerHTML=PAGES.map(p=>`<button class="card" data-open="${p.id}"><img alt="" src="${svgURL(p)}">${p.name}</button>`).join('')
+    grid.innerHTML=ALL().map(p=>`<button class="card" data-open="${p.id}"><img alt="" src="${svgURL(p)}">${p.name}</button>`).join('')
       +custom.map(([k,v])=>`<div class="card" style="padding:0;background:none;box-shadow:none"><button class="card" style="width:100%" data-open="${k}"><img alt="" src="${blobURL(v.blob)}"><span class="nm"></span></button><button class="del" data-delpage="${k}" aria-label="Buang">${ICON_X}</button></div>`).join('')
       +`<button class="card add" id="addimg">${ICON_ADD}Masukkan gambar sendiri</button>`;
     const nms=grid.querySelectorAll('.nm');custom.forEach(([k,v],i)=>nms[i].textContent=v.name);
@@ -467,7 +477,15 @@ const SIZES=[10,24,48];
 $('pal').innerHTML='<div class="cur" id="curc"></div>'+COLORS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Warna"></button>`).join('')+'<label class="sw custom" aria-label="Warna lain"><input type="color" id="pick" value="#ff8fb8"></label>';
 $('sizes').innerHTML=SIZES.map((s,i)=>`<button class="sz" data-s="${i}" aria-label="Saiz"><i style="width:${8+i*9}px;height:${8+i*9}px"></i></button>`).join('');
 function setColor(c){color=c;$('curc').style.background=c;document.querySelectorAll('.sw[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
-function setTool(t){tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t))}
+const STAMPS=['M0,14 C-2,10 -14,4 -14,-4 C-14,-12 -4,-14 0,-6 C4,-14 14,-12 14,-4 C14,4 2,10 0,14Z',
+ 'M0,-15 L4.4,-6 L14.3,-4.6 L7.1,2.3 L8.8,12.1 L0,7.5 L-8.8,12.1 L-7.1,2.3 L-14.3,-4.6 L-4.4,-6Z',
+ 'M6.0,-7.0 A6,6 0 1 1 -6.0,-7.0 A6,6 0 1 1 6.0,-7.0Z M12.7,-2.2 A6,6 0 1 1 0.7,-2.2 A6,6 0 1 1 12.7,-2.2Z M10.1,5.7 A6,6 0 1 1 -1.9,5.7 A6,6 0 1 1 10.1,5.7Z M1.9,5.7 A6,6 0 1 1 -10.1,5.7 A6,6 0 1 1 1.9,5.7Z M-0.7,-2.2 A6,6 0 1 1 -12.7,-2.2 A6,6 0 1 1 -0.7,-2.2Z',
+ 'M-12,4 A10,10 0 0 1 -6,-8 A10,10 0 0 1 8,-8 A9,9 0 0 1 13,4 Z',
+ 'M0,-15 Q2,-2 15,0 Q2,2 0,15 Q-2,2 -15,0 Q-2,-2 0,-15Z'];
+let stampI=0;const stampP=STAMPS.map(d=>new Path2D(d));
+function drawStampIcon(){$('stampic').innerHTML=`<path d="${STAMPS[stampI]}" fill="currentColor"/>`}
+drawStampIcon();
+function setTool(t){if(t==='stamp'&&tool==='stamp'){stampI=(stampI+1)%STAMPS.length;drawStampIcon()}tool=t;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t))}
 function setSize(i){size=i;document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',+b.dataset.s===i))}
 $('pal').onclick=e=>{const b=e.target.closest('[data-c]');if(b){setColor(b.dataset.c);if(tool==='erase')setTool('fill')}};
 $('pick').oninput=e=>{setColor(e.target.value);if(tool==='erase')setTool('fill')};
@@ -476,13 +494,14 @@ $('sizes').onclick=e=>{const b=e.target.closest('.sz');if(b)setSize(+b.dataset.s
 setColor(color);setSize(1);
 
 async function openPage(id){
-  const p=PAGES.find(p=>p.id===id);let src,name;
-  if(p){src=svgURL(p);name=p.name}else{const v=await get('pages',id);if(!v)return;src=URL.createObjectURL(v.blob);name=v.name}
+  const p=ALL().find(p=>p.id===id);let src,name;
+  if(p){src=svgURL(p,!p.free);name=p.name}else{const v=await get('pages',id);if(!v)return;src=URL.createObjectURL(v.blob);name=v.name}
   const img=await loadImg(src);
+  if(p&&p.free){lx.clearRect(0,0,N,N);lx.drawImage(img,0,0,N,N);mask=new Uint8Array(N*N)}else{
   lx.clearRect(0,0,N,N);lx.fillStyle='#fff';lx.fillRect(0,0,N,N);lx.drawImage(img,0,0,N,N);
   const d=lx.getImageData(0,0,N,N),a=d.data;mask=new Uint8Array(N*N);
   for(let i=0,j=0;i<a.length;i+=4,j++){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];const al=Math.max(0,Math.min(255,(230-l)*1.6));a[i]=a[i+1]=a[i+2]=0;a[i+3]=al;mask[j]=al>110?1:0}
-  lx.putImageData(d,0,0);
+  lx.putImageData(d,0,0);}
   cx.clearRect(0,0,N,N);undo.length=0;
   const saved=await get('kv','p:'+id);if(saved){try{cx.drawImage(await loadImg(URL.createObjectURL(saved)),0,0,N,N)}catch(e){}}
   cur=id;$('ptitle').textContent=name;
@@ -516,21 +535,26 @@ function fill(x0,y0){
   for(let p=0;p<N*N;p++)if(seen[p]){const i=p*4;d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
   cx.putImageData(img,0,0);saveSoon();
 }
+function crayon(x0,y0,x1,y1,w){const dist=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(dist/2)),dots=Math.ceil(w*0.9);cx.fillStyle=color;cx.globalAlpha=.55;
+  for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;for(let k=0;k<dots;k++){const a=Math.random()*6.283,r=Math.random()*w/2;cx.fillRect(x+r*Math.cos(a),y+r*Math.sin(a),1.6,1.6)}}cx.globalAlpha=1}
 function pos(e){const r=colorC.getBoundingClientRect();return[(e.clientX-r.left)*N/r.width,(e.clientY-r.top)*N/r.height]}
 let drawing=null;
 colorC.addEventListener('pointerdown',e=>{
   e.preventDefault();const[x,y]=pos(e);
   if(tool==='fill'){if(e.isPrimary)fill(Math.floor(x),Math.floor(y));return}
+  if(tool==='stamp'){if(!e.isPrimary)return;snap();const k=SIZES[size]/7;cx.save();cx.translate(x,y);cx.scale(k,k);cx.fillStyle=color;cx.fill(stampP[stampI]);cx.restore();saveSoon();return}
   if(drawing)return;snap();colorC.setPointerCapture(e.pointerId);
-  drawing={id:e.pointerId,x,y};cx.globalCompositeOperation=tool==='erase'?'destination-out':'source-over';
+  drawing={id:e.pointerId,x,y,h:Math.random()*360};cx.globalCompositeOperation=tool==='erase'?'destination-out':'source-over';
   cx.strokeStyle=cx.fillStyle=color;cx.lineCap=cx.lineJoin='round';
-  const w=SIZES[size]*(tool==='erase'?1.6:1);cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fill();
+  const w=SIZES[size]*(tool==='erase'?1.6:1);if(tool==='rainbow')cx.fillStyle=`hsl(${drawing.h},90%,62%)`;if(tool==='crayon')crayon(x,y,x,y,w);else{cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fill()}
 });
 colorC.addEventListener('pointermove',e=>{
   if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   for(const ev of evs.length?evs:[e]){const[x,y]=pos(ev);const pr=ev.pointerType==='pen'&&ev.pressure>0?.5+ev.pressure:1;
-    cx.lineWidth=SIZES[size]*(tool==='erase'?1.6:1)*pr;cx.beginPath();cx.moveTo(drawing.x,drawing.y);cx.lineTo(x,y);cx.stroke();drawing.x=x;drawing.y=y}
+    const w=SIZES[size]*(tool==='erase'?1.6:1)*pr;if(tool==='crayon'){crayon(drawing.x,drawing.y,x,y,w);drawing.x=x;drawing.y=y;continue}
+    if(tool==='rainbow'){drawing.h=(drawing.h+3)%360;cx.strokeStyle=`hsl(${drawing.h},90%,62%)`}
+    cx.lineWidth=w;cx.beginPath();cx.moveTo(drawing.x,drawing.y);cx.lineTo(x,y);cx.stroke();drawing.x=x;drawing.y=y}
 });
 const end=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;cx.globalCompositeOperation='source-over';saveSoon()}};
 colorC.addEventListener('pointerup',end);colorC.addEventListener('pointercancel',end);
